@@ -6,30 +6,32 @@ on:
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            name: Windows
-            args: ""
-          - os: macos-latest
-            name: macOS
-            args: -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@v4
       - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DBOPP_COPY_AFTER_BUILD=OFF ${{ matrix.args }}
-      - name: Build VST3
-        run: cmake --build build --config Release --target BoppCut_VST3 --parallel
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DBOPP_COPY_AFTER_BUILD=OFF
+      - name: Build VST3 und Standalone
+        run: cmake --build build --config Release --target BoppCut_VST3 BoppCut_Standalone --parallel
       - name: Show result
-        run: ls -R build/BoppCut_artefacts | head -40
+        run: ls -R build/BoppCut_artefacts || true
+      - name: Plugin-Test (pluginval)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pv.zip
+          Expand-Archive pv.zip -DestinationPath pv
+          ./pv/pluginval.exe --strictness-level 5 --skip-gui-tests --validate-in-process "build/BoppCut_artefacts/Release/VST3/BOPP-CUT.vst3"
       - uses: actions/upload-artifact@v4
         with:
-          name: BOPP-CUT-${{ matrix.name }}-VST3
+          name: BOPP-CUT-Windows-VST3
           path: build/BoppCut_artefacts/Release/VST3/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BOPP-CUT-Windows-Standalone
+          path: build/BoppCut_artefacts/Release/Standalone/
           if-no-files-found: error
