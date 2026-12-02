@@ -30,9 +30,9 @@ juce_add_plugin(BoppCut
 
 juce_generate_juce_header(BoppCut)
 
-# Optional: eigene TTF-Schrift. Datei als Resources/BoppFont.ttf ablegen (siehe Resources/README.txt)
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Resources/BoppFont.ttf")
-    juce_add_binary_data(BoppAssets SOURCES Resources/BoppFont.ttf)
+# Optional: eigene TTF-Schrift. Datei als BoppFont.ttf ablegen (siehe Resources/README.txt)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/BoppFont.ttf")
+    juce_add_binary_data(BoppAssets SOURCES BoppFont.ttf)
     set_target_properties(BoppAssets PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
     target_compile_definitions(BoppCut PRIVATE BOPP_HAS_FONT=1)
     target_link_libraries(BoppCut PRIVATE BoppAssets)
@@ -41,8 +41,8 @@ else()
 endif()
 
 target_sources(BoppCut PRIVATE
-    Source/PluginProcessor.cpp
-    Source/PluginEditor.cpp)
+    PluginProcessor.cpp
+    PluginEditor.cpp)
 
 target_compile_definitions(BoppCut PUBLIC
     JUCE_WEB_BROWSER=0
